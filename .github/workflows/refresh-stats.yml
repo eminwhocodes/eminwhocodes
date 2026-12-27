@@ -2,38 +2,46 @@ name: Refresh profile stats
 
 on:
   schedule:
-    - cron: "0 6 * * *"
+    - cron: "0 6 * * 1" # weekly, Monday 06:00 UTC
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: refresh-stats
+  cancel-in-progress: false
+
 jobs:
   refresh:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
 
-      - name: Generate stats SVGs
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Install fonts for PNG rendering
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-dejavu-core fonts-liberation >/dev/null
+
+      - name: Generate stats cards
         env:
-          GH_TOKEN: ${{ secrets.PROFILE_STATS_PAT }}
-        shell: pwsh
+          GH_TOKEN: ${{ secrets.STATS_TOKEN }}
         run: |
-          if (-not $env:GH_TOKEN) {
-            Write-Error "Add repository secret PROFILE_STATS_PAT (classic PAT with repo scope; authorize org SSO if needed)."
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Add repository secret STATS_TOKEN (classic PAT, scopes: repo + read:org)."
             exit 1
-          }
-          pwsh -NoProfile -File .\scripts\generate-stats.ps1
+          fi
+          uv run scripts/generate_stats.py
 
       - name: Commit and push if changed
-        shell: pwsh
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/stats.svg assets/top-langs.svg assets/activity-graph.svg assets/activity-graph.png
-          if (git diff --cached --quiet) {
-            Write-Host "No changes"
+          if git diff --cached --quiet; then
+            echo "No changes"
             exit 0
-          }
+          fi
           git commit -m "chore: refresh profile stats cards (private+public aggregate)"
           git push

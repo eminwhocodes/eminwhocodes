@@ -4,34 +4,32 @@ Public mirrors (vercel demos) **cannot** see your private or org repos. This pro
 
 ## How it works
 
-1. `scripts/generate-stats.ps1` calls GitHub GraphQL as you (or a PAT).
-2. It writes aggregate cards to `assets/stats.svg` and `assets/top-langs.svg`.
-3. Language totals include **private/org** code size — **repo names are never written**.
+1. `scripts/generate_stats.py` calls GitHub GraphQL through `gh` (your session locally, a PAT in CI).
+2. It writes aggregate cards to `assets/stats.svg`, `assets/top-langs.svg`, `assets/activity-graph.svg` and renders `assets/activity-graph.png` (the README embeds the PNG).
+3. Language totals include **private/org** code size — **repo names are never written** (not in the cards, not in the CI log).
 4. README embeds those local files (no third-party stats host required).
+
+`scripts/generate-stats.ps1` is the original Windows version; it does not render the PNG. Prefer the Python script.
 
 ## One-time setup (auto refresh)
 
 1. GitHub → Settings → Developer settings → **Personal access tokens (classic)**.
-2. Generate token with at least **`repo`** scope.
-3. Org access (önemli):
-   - **SAML SSO’lu org:** https://github.com/settings/tokens → token satırında **Configure SSO** / **Enable SSO** → ilgili org’larda **Authorize**.
-   - **SSO yoksa** bu buton **görünmez** (normal). O zaman classic `repo` token, üye olduğun private org repolarına erişmeli.
-   - Hâlâ org gelmiyorsa org sahibi: **Org → Settings → Personal access tokens** (veya Third-party access) → classic PAT’lere izin verildiğinden emin olsun.
-4. Open https://github.com/eminwhocodes/eminwhocodes/settings/secrets/actions  
-5. New secret name: **`PROFILE_STATS_PAT`** → paste the token (eski secret varsa Update).
-6. Actions → **Refresh profile stats** → **Run workflow**.
-7. Workflow log’da `org_owners=...` satırına bak: org isimleri yazıyorsa token org’u görüyor demektir.
+2. Generate a token with **`repo`** and **`read:org`** scopes. Pick an expiry you will remember (the old token expired in Sept 2026 and the cards froze).
+3. Org access: for SAML SSO orgs use **Configure SSO → Authorize** on the token row. Without SSO the button does not appear; that is normal.
+4. Open https://github.com/eminwhocodes/eminwhocodes/settings/secrets/actions
+5. New secret name: **`STATS_TOKEN`** → paste the token.
+6. Actions → **Refresh profile stats** → **Enable workflow** (GitHub disables scheduled workflows after 60 days without activity) → **Run workflow**.
 
-The workflow also runs daily at 06:00 UTC.
+The workflow runs weekly (Monday 06:00 UTC) on `ubuntu-latest`. Each run that changes a card commits, which also keeps the schedule from being disabled for inactivity.
 
-## Manual refresh (local)
+## Manual refresh (any OS)
 
-```powershell
-cd c:\www\tek-seferlik-isler\eminwhocodes
-pwsh -File .\scripts\generate-stats.ps1 -Push
+```bash
+uv run scripts/generate_stats.py          # writes the cards
+uv run scripts/generate_stats.py --push   # also commits + pushes if changed
 ```
 
-Uses your logged-in `gh` session (`gh auth login` / existing keyring token with `repo`).
+Uses your logged-in `gh` session (`gh auth login`, scopes `repo` + `read:org`).
 
 ## Contribution graph on the profile page
 

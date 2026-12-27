@@ -18,7 +18,7 @@ Uçtan uca sistemler tasarlıyor ve hayata geçiriyorum — mimari ve API’lerd
 ## Teknoloji
 
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=php,laravel,nodejs,react,nextjs,cs,dotnet,python,docker,bash&theme=dark" alt="Teknoloji yığını" />
+  <img src="https://skillicons.dev/icons?i=php,laravel,nodejs,react,nextjs,flutter,dart,cs,dotnet,python,docker,bash&theme=dark" alt="Teknoloji yığını" />
 </p>
 
 <p align="center">
@@ -45,15 +45,15 @@ Uçtan uca sistemler tasarlıyor ve hayata geçiriyorum — mimari ve API’lerd
 
 ## Aktivite
 
-<!-- Yerel kartlar: scripts/generate-stats.ps1 — private + public + org toplamları (repo adı yok). -->
+<!-- Kartlar: scripts/generate_stats.py (haftalık GitHub Actions) — private + public + org toplamları (repo adı yok). -->
 
 <div align="center">
   <img height="140" src="https://raw.githubusercontent.com/eminwhocodes/eminwhocodes/main/assets/stats.svg" alt="GitHub istatistikleri" />
-  <img height="165" src="https://raw.githubusercontent.com/eminwhocodes/eminwhocodes/main/assets/top-langs.svg" alt="En cok kullanilan diller" />
+  <img height="165" src="https://raw.githubusercontent.com/eminwhocodes/eminwhocodes/main/assets/top-langs.svg" alt="En çok kullanılan diller" />
 </div>
 
 <br />
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/eminwhocodes/eminwhocodes/main/assets/activity-graph.png" alt="Katki aktivitesi" width="900" />
+  <img src="https://raw.githubusercontent.com/eminwhocodes/eminwhocodes/main/assets/activity-graph.png" alt="Katkı aktivitesi" width="900" />
 </div>
